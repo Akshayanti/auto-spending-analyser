@@ -7,7 +7,7 @@
 <label for="files"><strong>Drop PDF statements here</strong><span>or <u>choose files</u> · you can add many at once</span></label>
 <div class="busy" hidden>Reading your statements…</div>
 </form>
-<p class="muted center">{% if watch_folder %}Also watching <strong>{{ watch_folder.split('/')[-1] }}</strong> for new statements. {% endif %}Works with {{ banks|join(', ') }}.</p>
+<p class="muted center">{% if watch_folder %}Also watching <strong>{{ watch_folder.split('/')[-1] }}</strong> for new statements. {% endif %}Include savings accounts too, so money you save is not counted as spending. Works with {{ banks|join(', ') }}.</p>
 {% if months %}
 <div class="months">
 {% for m in months %}{% set s = m.summary %}

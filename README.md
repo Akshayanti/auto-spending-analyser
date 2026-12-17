@@ -26,7 +26,7 @@ To look around first with made-up data, run `make demo`.
 
 ## What you can do
 
-- **Add statements** by dropping them in, or let the app pick them up from a folder such as Downloads.
+- **Add statements** by dropping them in, or let the app pick them up from a folder such as Downloads. Include your savings accounts, so money you save is not counted as spending. If one has no statement, add its number under *Settings → Your accounts*.
 - **Open the report** for any month: income, expenses, what was left over, trends, large transactions and changes from the month before.
 - **Correct a category** once, and it applies to everything from that shop, past and future.
 - **Make your own categories** and choose the words that match them.

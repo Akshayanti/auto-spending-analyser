@@ -14,7 +14,7 @@
 
 <form method="post" class="steps">
 <section class="panel"><h2><span class="step">1</span> Where do your statements arrive?</h2>
-<p>When you save a statement from your bank into this folder, it is added for you while the app is open. Your files are only copied, and other PDFs are ignored.</p>
+<p>When you save a statement from your bank into this folder, it is added for you while the app is open. Your files are only copied, and other PDFs are ignored. Include your savings account statements too, so money you save is not counted as spending.</p>
 <div class="choices">
 {% for path in suggestions %}<label class="choice"><input type="radio" name="watch_folder" value="{{ path }}"{% if loop.first %} checked{% endif %}> {{ path.split('/')[-1] }}</label>{% endfor %}
 <label class="choice"><input type="radio" name="watch_folder" value="" data-custom{% if not suggestions %} checked{% endif %}> <span data-custom-label>I will add them myself</span></label>
