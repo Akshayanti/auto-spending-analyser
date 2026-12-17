@@ -4,9 +4,10 @@ import calendar
 import json
 import logging
 import urllib.request
-from datetime import date
+from bisect import bisect_right
+from datetime import date, timedelta
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, Iterable, List, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -14,8 +15,12 @@ SYMBOLS = {"EUR": "€", "USD": "$", "GBP": "£", "INR": "₹"}
 RATES_URL = (
     "https://www.cnb.cz/en/financial-markets/foreign-exchange-market/"
     "central-bank-exchange-rate-fixing/central-bank-exchange-rate-fixing/"
-    "daily.txt?date={:%d.%m.%Y}"
+    "year.txt?year={}"
 )
+
+# Rates by ISO date, then by currency code.
+YearRates = Dict[str, Dict[str, float]]
+DailyRates = Dict[date, Dict[str, float]]
 
 
 def format_money(amount: float, currency: str, decimals: int = 2) -> str:
@@ -39,40 +44,78 @@ def short_month(month: str) -> str:
     return f"{calendar.month_abbr[int(number)]} {year[2:]}"
 
 
-def rates_for(month: str, cache_folder: Path) -> Dict[str, float]:
-    """Czech National Bank rates, as CZK per unit, at the end of a month.
-
-    Returns an empty dict when offline: converted totals are an extra, and
-    must never stop a report from being made.
-    """
-    year, number = map(int, month.split("-"))
-    day = date(year, number, calendar.monthrange(year, number)[1])
-    is_past = day < date.today()
-    path = cache_folder / "rates" / f"{month}.json"
-    if is_past and path.exists():
-        return json.loads(path.read_text("utf-8"))
-    try:
-        url = RATES_URL.format(min(day, date.today()))
-        with urllib.request.urlopen(url, timeout=5) as response:
-            lines = response.read().decode("utf-8").splitlines()[2:]
-        rates = {"CZK": 1.0}
-        for line in lines:
-            _, _, units, code, rate = line.split("|")
-            rates[code] = float(rate.replace(",", "")) / float(units)
-    except (OSError, ValueError):
-        logger.warning("Exchange rates are not available right now")
-        return {}
-    if is_past:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(rates), "utf-8")
+def _download_year(year: int) -> YearRates:
+    with urllib.request.urlopen(RATES_URL.format(year), timeout=5) as response:
+        lines = response.read().decode("utf-8").splitlines()
+    rates: YearRates = {}
+    columns: List[List[str]] = []
+    for line in lines:
+        first, *cells = line.split("|")
+        if first == "Date":
+            # Repeated within a file when the bank's list of currencies changes.
+            columns = [cell.split() for cell in cells]
+            continue
+        day, month, number = first.split(".")
+        rates[f"{number}-{month}-{day}"] = {
+            code: float(cell) / float(units) for (units, code), cell in zip(columns, cells) if cell
+        }
     return rates
 
 
-def convert(amount: float, currency: str, targets: List[str], rates: Dict[str, float]) -> List[str]:
-    if currency not in rates:
-        return []
-    return [
-        format_money(amount * rates[currency] / rates[t], t, 0)
-        for t in targets
-        if t in rates and t != currency
-    ]
+def _rates_of_year(year: int, until: date, cache_folder: Path) -> YearRates:
+    """The bank's rates for a year, from disk if they already reach `until`."""
+    path = cache_folder / "rates" / f"{year}.json"
+    if path.exists():
+        saved: YearRates = json.loads(path.read_text("utf-8"))
+        is_finished = date.fromtimestamp(path.stat().st_mtime).year > year
+        if is_finished or max(saved, default="") >= until.isoformat():
+            return saved
+    rates = _download_year(year)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rates), "utf-8")
+    return rates
+
+
+def daily_rates(days: Iterable[date], cache_folder: Path) -> DailyRates:
+    """Czech National Bank rates, as CZK per unit, for each of the days.
+
+    Weekends and holidays use the last rates before them. Returns an empty
+    dict when offline: converted totals are an extra, and must never stop a
+    report from being made.
+    """
+    wanted = sorted(set(days))
+    if not wanted:
+        return {}
+    known: YearRates = {}
+    try:
+        # A holiday at the start of January needs the year before.
+        for year in range((wanted[0] - timedelta(days=10)).year, wanted[-1].year + 1):
+            until = min(wanted[-1], date(year, 12, 31))
+            known.update(_rates_of_year(year, until, cache_folder))
+    except (OSError, ValueError):
+        logger.warning("Exchange rates are not available right now")
+        return {}
+    published = sorted(known)
+    result: DailyRates = {}
+    for day in wanted:
+        position = bisect_right(published, day.isoformat())
+        if position:
+            result[day] = {"CZK": 1.0, **known[published[position - 1]]}
+    return result
+
+
+def convert(
+    amounts: Iterable[Tuple[date, float]], currency: str, targets: List[str], rates: DailyRates
+) -> List[str]:
+    """Add amounts up in other currencies, each at the rate of its own day."""
+    amounts = list(amounts)
+    converted = []
+    for target in targets:
+        if target == currency:
+            continue
+        try:
+            total = sum(a * rates[day][currency] / rates[day][target] for day, a in amounts)
+        except KeyError:
+            continue
+        converted.append(format_money(total, target, 0))
+    return converted

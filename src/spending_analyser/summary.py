@@ -2,7 +2,8 @@
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional
+from datetime import date
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from .models import INCOME, INTERNAL_TRANSFER, SAVINGS_PREFIX, Transaction
 
@@ -69,6 +70,22 @@ class MonthSummary:
             ],
             key=lambda t: t.date,
         )
+
+    @property
+    def dated_amounts(self) -> Dict[str, List[Tuple[date, float]]]:
+        """What each total is made of, signed so that it adds up to the total."""
+
+        def spent(categories: List[CategoryTotal]) -> List[Tuple[date, float]]:
+            return [(t.date, -t.amount) for c in categories for t in c.transactions]
+
+        income = [(t.date, t.amount) for t in self.income_transactions]
+        expenses = spent(self.expense_categories)
+        return {
+            "income": income,
+            "expenses": expenses,
+            "put_aside": spent(self.savings_categories),
+            "net": income + [(day, -amount) for day, amount in expenses],
+        }
 
     @property
     def groups(self) -> List[CategoryGroup]:

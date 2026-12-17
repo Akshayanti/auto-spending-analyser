@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from spending_analyser import mailer
-from spending_analyser.money import convert, format_money
+from spending_analyser.money import format_money
 from spending_analyser.settings import Settings
 
 SETTINGS = Settings(email_from="a@example.com", email_to="b@example.com")
@@ -35,4 +35,3 @@ def test_problems_are_explained(monkeypatch):
 def test_money():
     assert format_money(-1234.5, "CZK") == "-1,234.50 Kč"
     assert format_money(-0.2, "EUR", 0) == "€0"
-    assert convert(250, "CZK", ["EUR", "CZK", "XXX"], {"CZK": 1, "EUR": 25}) == ["€10"]

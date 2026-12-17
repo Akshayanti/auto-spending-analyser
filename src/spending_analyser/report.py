@@ -7,7 +7,7 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 
 from . import charts
 from .categories import normalise
-from .money import convert, format_money, month_name, rates_for, short_month
+from .money import convert, daily_rates, format_money, month_name, short_month
 from .store import Ledger
 from .summary import MonthSummary, category_changes, previous_months
 
@@ -48,7 +48,9 @@ def build_context(ledger: Ledger, month: str, cache_folder: Path) -> Dict[str, A
     before_month = previous_months(month, 2)[0]
     before = ledger.summary(before_month) if before_month in available else None
 
-    rates = rates_for(month, cache_folder) if settings.also_show else {}
+    rates = (
+        daily_rates((t.date for t in summary.counted), cache_folder) if settings.also_show else {}
+    )
     large = sorted(
         (t for t in summary.counted if t.abs_amount > settings.large_transaction),
         key=lambda t: -t.abs_amount,
@@ -61,8 +63,8 @@ def build_context(ledger: Ledger, month: str, cache_folder: Path) -> Dict[str, A
         "large": large,
         "large_limit": settings.large_transaction,
         "also": {
-            name: convert(getattr(summary, name), currency, settings.also_show, rates)
-            for name in ("income", "expenses", "put_aside", "net")
+            name: convert(amounts, currency, settings.also_show, rates)
+            for name, amounts in summary.dated_amounts.items()
         },
         "unbalanced": [s for s in ledger.statements_for(month) if s.is_balanced is False],
         "history": [(m, h) for m, h in zip(months, history) if h],
