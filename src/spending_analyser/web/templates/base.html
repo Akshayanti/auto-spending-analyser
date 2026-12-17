@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Spending{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+{% block header %}
+<header><a class="brand" href="/">💰 Spending</a>
+<nav>
+{% for end, label in [('home', 'Months'), ('categories', 'Categories'), ('settings', 'Settings')] %}<a href="{{ url_for(end) }}"{% if request.endpoint == end %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+<form method="post" action="{{ url_for('quit_app') }}"><button class="link">Quit</button></form>
+</nav></header>
+{% endblock %}
+<main>
+<div aria-live="polite">
+{% for text in notices %}<div class="message success">{{ text }}</div>{% endfor %}
+{% for kind, text in get_flashed_messages(with_categories=True) %}<div class="message {{ kind }}">{{ text }}</div>{% endfor %}
+</div>
+{% block content %}{% endblock %}
+</main>
+</body></html>

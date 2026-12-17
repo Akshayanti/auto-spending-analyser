@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}Categories{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<p>A transaction goes into a category when its description contains one of the category's words. Separate words with commas. The longest matching word wins.</p>
+<p class="muted">Use "Shopping - Groceries" to group categories under Shopping. Anything that matches nothing goes into Other, and money coming in counts as Income. Categories that start with "Savings - " count as money put aside, not as spending.</p>
+<form method="post" id="categories"><input type="hidden" name="data">
+<div data-categories>
+{% for name in names %}<div class="category" data-was="{{ name }}"><input value="{{ name }}" aria-label="Category name"{% if name in built_in %} readonly{% endif %}><textarea rows="2" aria-label="Words for {{ name }}">{{ rules.keywords.get(name, [])|join(', ') }}</textarea>{% if name not in built_in %}<button type="button" class="link" data-remove aria-label="Remove {{ name }}">Remove</button>{% else %}<span></span>{% endif %}</div>{% endfor %}
+</div>
+<template><div class="category"><input placeholder="Category name" aria-label="Category name"><textarea rows="2" aria-label="Words" placeholder="Words, separated by commas"></textarea><button type="button" class="link" data-remove>Remove</button></div></template>
+<button type="button" class="secondary" data-add>＋ Add category</button>
+{% if rules.payees %}<h2>Always put in</h2><p class="muted">Your choices for specific shops and people. These win over the words above.</p>
+<div class="scroll"><table><tbody>{% for payee, category in rules.payees.items() %}<tr data-payee="{{ payee }}"><td>{{ payee }}</td><td><select aria-label="Category for {{ payee }}">{% for c in all_names %}<option{% if c == category %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></td><td><button type="button" class="link" data-remove>Remove</button></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<div class="sticky"><button>Save categories</button></div></form>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% block title %}Welcome{% endblock %}
+{% block header %}<header><span class="brand">💰 Spending</span></header>{% endblock %}
+{% block content %}
+<h1>Welcome</h1>
+<p>Add your bank statements and see where your money goes each month. Everything stays on this computer.</p>
+<p class="muted">Works with {{ banks|join(', ') }}.</p>
+
+<details class="panel"><summary><strong>I already used this on another computer</strong></summary>
+<p>Restore the backup file you downloaded there (Settings → Move to another computer).</p>
+<form method="post" action="{{ url_for('restore') }}" enctype="multipart/form-data" class="row">
+<input type="file" name="backup" accept=".zip" aria-label="Backup file" required><button>Restore backup</button></form>
+{% if github_ready %}<p class="muted">Saved it to GitHub instead? Finish the steps below with "Finish and connect GitHub", and your data will come back.</p>{% endif %}
+</details>
+
+<form method="post" class="steps">
+<section class="panel"><h2><span class="step">1</span> Where do your statements arrive?</h2>
+<p>When you save a statement from your bank into this folder, it is added for you while the app is open. Your files are only copied, and other PDFs are ignored.</p>
+<div class="choices">
+{% for path in suggestions %}<label class="choice"><input type="radio" name="watch_folder" value="{{ path }}"{% if loop.first %} checked{% endif %}> {{ path.split('/')[-1] }}</label>{% endfor %}
+<label class="choice"><input type="radio" name="watch_folder" value="" data-custom{% if not suggestions %} checked{% endif %}> <span data-custom-label>I will add them myself</span></label>
+<button type="button" class="secondary" data-pick="watch">Another folder…</button>
+</div></section>
+
+<section class="panel"><h2><span class="step">2</span> Where should your data be kept?</h2>
+<p>Statements, reports and settings go in one folder. The suggested place is fine for most people.</p>
+<div class="row"><input name="data_folder" value="{{ data_folder }}" aria-label="Data folder" class="grow" required><button type="button" class="secondary" data-pick="data">Change…</button></div></section>
+
+<section class="panel"><h2><span class="step">3</span> Which currency do you spend in?</h2>
+<select name="currency" aria-label="Main currency">{% for c in currencies %}<option>{{ c }}</option>{% endfor %}</select></section>
+
+<details class="panel"><summary><strong>Get reports by email</strong> <span class="muted">optional, you can do this later</span></summary>
+{% include '_email.html' %}</details>
+
+<div class="row"><button>Finish</button>{% if github_ready %}<button name="next" value="github" class="secondary">Finish and connect GitHub</button>{% endif %}</div>
+</form>
+{% include '_folder_picker.html' %}
+{% endblock %}

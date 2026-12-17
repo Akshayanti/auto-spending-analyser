@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% block title %}{{ month|month_name }}{% endblock %}
+{% block content %}
+{% set currency = settings.currency %}
+<div class="row between"><h1>{{ month|month_name }}</h1>
+<div class="row">{% if older %}<a href="{{ url_for('month_page', month=older) }}">← {{ older|month_name }}</a>{% endif %}{% if newer %}<a href="{{ url_for('month_page', month=newer) }}">{{ newer|month_name }} →</a>{% endif %}</div></div>
+<div class="row">
+<a class="button" href="{{ url_for('view_report', month=month) }}" target="_blank">Open report</a>
+<a class="button secondary" href="{{ url_for('view_report', month=month, download=1) }}">Download</a>
+<form method="post" action="{{ url_for('email_report', month=month) }}"><button class="secondary" data-busy="Sending…">Email it</button></form></div>
+<dl class="panel totals"><div><dt>Income</dt><dd>{{ summary.income|money(currency, 0) }}</dd></div><div><dt>Expenses</dt><dd>{{ summary.expenses|money(currency, 0) }}</dd></div><div><dt>Put aside</dt><dd>{{ summary.put_aside|money(currency, 0) }}</dd></div><div><dt>Left over</dt><dd>{{ summary.net|money(currency, 0) }}</dd></div></dl>
+{% for s in statements %}{% if s.is_balanced is false %}
+<div class="message error"><strong>⚠ A statement does not add up.</strong> For {{ settings.account_name(s.account) }}, the transactions differ from the bank's balance by {{ s.difference|money(s.currency) }}. Something may have been read wrongly, so compare this month with the PDF.</div>
+{% elif s.is_balanced %}<div class="checked">✓ {{ settings.account_name(s.account) }}: all {{ s.transactions|length }} transactions add up to the bank's balance</div>
+{% else %}<div class="checked">{{ settings.account_name(s.account) }}: this statement prints no balances, so it could not be double-checked</div>{% endif %}{% endfor %}
+
+<h2>Transactions</h2>
+<p class="muted">Wrong category? Pick another one. You can apply it to everything from the same place, now and in future.</p>
+<div class="row"><input type="search" id="search" placeholder="Search" aria-label="Search transactions" class="grow"><label class="check"><input type="checkbox" id="only-other"> Only uncategorised</label></div>
+<div class="scroll"><table id="transactions" data-url="{{ url_for('change_category', month=month) }}">
+<thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th>Category</th></tr></thead><tbody>
+{% for t in transactions %}
+<tr data-id="{{ t.id }}" data-payee="{{ t.payee }}" data-category="{{ t.category }}">
+<td class="date">{{ t.date.strftime('%d %b') }}</td><td>{{ t.label }}<div class="muted">{{ t.kind }}</div></td><td class="num{{ ' in' if t.amount > 0 }}">{{ t.amount|money(t.currency) }}</td>
+<td><select aria-label="Category for {{ t.payee }}">{% for c in categories %}<option{% if c == t.category %} selected{% endif %}>{{ c }}</option>{% endfor %}{% if t.category not in categories %}<option selected>{{ t.category }}</option>{% endif %}<option value="+">＋ New category…</option></select></td></tr>
+{% endfor %}</tbody></table></div>
+<p id="nothing" class="muted" hidden>No transactions match.</p>
+<dialog id="apply"><form method="dialog"><h2>Change category</h2>
+<label data-new hidden>New category name<input id="new-name" autocomplete="off" placeholder="For example: Shopping - Books"></label>
+<p data-question></p>
+<div class="row end"><button value="cancel" class="secondary" formnovalidate>Cancel</button><button value="one" class="secondary">Only this one</button><button value="always">All from here</button></div></form></dialog>
+{% endblock %}

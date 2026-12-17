@@ -1,0 +1,28 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Fixed versions: "latest" images drop old Python versions without notice.
+        os: [ubuntu-24.04, ubuntu-26.04, macos-15]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: make test
+      - run: make check
+      - name: The app starts
+        run: |
+          PYTHONPATH=src .venv/bin/python -m spending_analyser start --no-browser --port 8801 &
+          sleep 5
+          curl --fail --silent http://127.0.0.1:8801/ping

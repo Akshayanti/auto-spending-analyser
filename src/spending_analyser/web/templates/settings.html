@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<form method="post">
+<section class="panel"><h2>Folders</h2>
+<label>Watch this folder for new statements<span class="row"><input name="watch_folder" value="{{ machine.watch_folder }}" placeholder="Not watching any folder" class="grow"><button type="button" class="secondary" data-pick="watch">Choose…</button></span></label>
+<p class="muted">Your data is kept in <code>{{ machine.data_folder }}</code>.</p></section>
+
+<section class="panel"><h2>Reports</h2><div class="fields">
+<label>Main currency<select name="currency">{% for c in currencies %}<option{% if c == settings.currency %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+<label>Highlight transactions over<input type="number" name="large_transaction" min="0" step="any" value="{{ '%g'|format(settings.large_transaction) }}"></label>
+<label>Months shown in trends<input type="number" name="history_months" min="1" max="60" value="{{ settings.history_months }}"></label>
+<label>Days between both sides of a transfer<input type="number" name="max_transfer_days" min="0" max="31" value="{{ settings.max_transfer_days }}"></label></div>
+<fieldset><legend>Also show totals in <span class="muted">(asks the Czech National Bank for exchange rates)</span></legend>{% for c in currencies if c != settings.currency %}<label class="check"><input type="checkbox" name="also_show" value="{{ c }}"{% if c in settings.also_show %} checked{% endif %}> {{ c }}</label> {% endfor %}</fieldset></section>
+
+<section class="panel"><h2>Your accounts</h2><p class="muted">Filled in from your statements. Add any others you own, so moving money between them is not counted as spending.</p>
+<div data-accounts>{% for number, account in settings.accounts.items() %}<div class="account"><input name="account_number" value="{{ number }}" aria-label="Account number"><input name="account_name" value="{{ account.name }}" aria-label="Name"><select name="account_kind" aria-label="Kind"><option value="current">Current</option><option value="savings"{% if account.kind == 'savings' %} selected{% endif %}>Savings</option></select><button type="button" class="link" data-remove>Remove</button></div>{% endfor %}</div>
+<template><div class="account"><input name="account_number" placeholder="1234567890/5500" aria-label="Account number"><input name="account_name" placeholder="Name" aria-label="Name"><select name="account_kind" aria-label="Kind"><option value="current">Current</option><option value="savings">Savings</option></select><button type="button" class="link" data-remove>Remove</button></div></template>
+<button type="button" class="secondary" data-add-account>＋ Add account</button></section>
+
+<section class="panel" id="email"><h2>Email</h2>{% include '_email.html' %}
+<details><summary>Mail server</summary><div class="fields"><label>Server<input name="email_server" value="{{ settings.email_server }}"></label><label>Port<input type="number" name="email_port" value="{{ settings.email_port }}"></label></div></details></section>
+<div class="sticky"><button>Save settings</button></div>
+</form>
+{% if settings.email_from and has_password %}<form method="post" action="{{ url_for('test_email') }}"><button class="secondary" data-busy="Sending…">Send a test email</button></form>{% endif %}
+
+<section class="panel"><h2>Move to another computer</h2>
+<p>Download a backup here, install the app on the other computer, and choose "I already used this on another computer" there.</p>
+<div class="row"><a class="button secondary" href="{{ url_for('backup') }}">Download backup</a></div>
+<details><summary>Restore a backup on this computer</summary><p>Files in the backup replace the ones here with the same name.</p>
+<form method="post" action="{{ url_for('restore') }}" enctype="multipart/form-data" class="row"><input type="file" name="backup" accept=".zip" aria-label="Backup file" required><button class="secondary">Restore backup</button></form></details></section>
+
+<section class="panel" id="github"><h2>Save to GitHub</h2>
+<p>Keeps a copy of your statements, settings and reports in a <strong>private</strong> repository in your own GitHub account. Connect another computer to the same account and your data appears there too.</p>
+{% if repository %}<p class="checked">✓ Connected to {{ repository }}</p><form method="post" action="{{ url_for('github_save') }}"><button data-busy="Saving…">Save now</button></form>
+<p class="muted">This also brings in changes saved from your other computers. If both changed the same thing, this computer's version is kept.</p>
+{% elif github_installed %}<button type="button" data-github>Connect GitHub</button><div data-github-status aria-live="polite"></div>
+{% else %}<p>This needs a free helper called GitHub CLI. <a href="https://cli.github.com" target="_blank" rel="noopener">Install it</a>, then restart this app.</p>{% endif %}</section>
+{% include '_folder_picker.html' %}
+{% endblock %}

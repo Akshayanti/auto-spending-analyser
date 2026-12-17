@@ -1,0 +1,27 @@
+# Starting categories. Each person's own copy is edited in the app.
+# "Parent - Child" names are grouped under the parent in reports.
+keywords:
+  Food Orders: [Wolt, Foodora, Bolt Food, Dame jidlo]
+  Eating Out: [Restaurant, Restaurace, Cafe, Kavarna, Bistro, Pizza, KFC, McDonald, Burger King, Starbucks, Costa Coffee]
+  Utilities & Bills - Rent: [Rent, Najem, Najemne]
+  Utilities & Bills - Phone/Internet: [Vodafone, T-Mobile, O2, Telekom, Broadband]
+  Utilities & Bills - Utilities: [Utilities, Electric, Elektrina, Water, Vodne, Gas, Plyn, Energy, Energie, Heating, CEZ, PRE, innogy, E.ON]
+  Utilities & Bills - Insurance: [Insurance, Pojistovna, Pojisteni, Pojistne]
+  Utilities & Bills - Subscriptions: [Netflix, Spotify, Apple Music, YouTube, Disney, HBO, Amazon Prime, Apple TV, Hulu, Paramount]
+  Utilities & Bills - Bank Fees: [Account maintenance, Vedeni uctu]
+  Transportation: [Bolt, Uber, Liftago, Taxi, Transport, Metro, Bus, Train, Ceske drahy, RegioJet, FlixBus, DPP, IDOS, Parking, Parkovani, Shell, OMV, Benzina, Orlen, MOL, Petrol, Fuel, Gas station, Car wash]
+  Shopping - Groceries: [Albert, Lidl, Billa, Tesco, Kaufland, Penny, Makro, Globus, Coop, GECO, Relay, Rohlik, Kosik, Zabka, Potraviny]
+  Shopping - Drugstore: [dm drogerie, Rossmann, Teta]
+  Shopping - Retail: [Pepco, H&M, Zara, Decathlon, IKEA, Stoklasa, Clothing, Fashion]
+  Shopping - Online: [Amazon, Mall, Alza, Datart, CZC, eBay, AliExpress, Temu, Electronics]
+  Shopping - Other: [Shop, Store]
+  Gaming: [Steam, PlayStation, PSN, Xbox, Epic Games, GOG, Battle.net, Blizzard, Nintendo, Ubisoft, EA Games, Instant Gaming]
+  Entertainment: [Cinema, Kino, Theater, Divadlo, Gym, Fitness, Sport, Ticket, Concert, Museum, Muzeum]
+  Pet Care: [Vet, Veterinar, Pet, Animal]
+  Healthcare: [Pharmacy, Lekarna, Dr. Max, Benu, Doctor, Hospital, Nemocnice, Medical, Dentist, Zubni, Clinic, Klinika]
+  Cash: [ATM withdrawal, Vyber z bankomatu]
+  Savings - Investments: [Trading 212, Portu, Fondee, Interactive Brokers, Pension, Penzijni, Investment account]
+  Savings - Micro Savings: [Micro Savings, Drobne sporeni]
+  Savings - Movements: [Savings account, Sporici ucet, Intelligent savings, Pravidelne sporeni]
+# "Always put this payee in this category", added when correcting a transaction.
+payees: {}

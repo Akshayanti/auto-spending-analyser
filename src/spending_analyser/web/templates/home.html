@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block title %}Your months{% endblock %}
+{% block content %}
+<div data-news></div>
+<h1>{{ 'Your months' if months else 'Add your first statement' }}</h1>
+<form id="drop" class="drop" method="post" action="{{ url_for('import_statements') }}" enctype="multipart/form-data">
+<input type="file" id="files" name="files" accept="application/pdf,.pdf" multiple>
+<label for="files"><strong>Drop PDF statements here</strong><span>or <u>choose files</u> · you can add many at once</span></label>
+<div class="busy" hidden>Reading your statements…</div>
+</form>
+<p class="muted center">{% if watch_folder %}Also watching <strong>{{ watch_folder.split('/')[-1] }}</strong> for new statements. {% endif %}Works with {{ banks|join(', ') }}.</p>
+{% if months %}
+<div class="months">
+{% for m in months %}{% set s = m.summary %}
+<article class="panel month">
+<div><h2><a href="{{ url_for('month_page', month=s.month) }}">{{ s.month|month_name }}</a></h2>{% if m.unbalanced %}<span class="badge warn">⚠ Needs a look</span>{% endif %}</div>
+<dl><div><dt>Income</dt><dd>{{ s.income|money(currency, 0) }}</dd></div><div><dt>Expenses</dt><dd>{{ s.expenses|money(currency, 0) }}</dd></div><div><dt>Left over</dt><dd>{{ s.net|money(currency, 0) }}</dd></div></dl>
+<div class="row"><a class="button" href="{{ url_for('view_report', month=s.month) }}" target="_blank">Open report</a><a class="button secondary" href="{{ url_for('month_page', month=s.month) }}">Check categories</a></div>
+</article>{% endfor %}
+</div>
+{% else %}
+<section class="panel"><h2>How to get a statement</h2><ol>
+<li>Sign in to your bank on its website.</li><li>Open your account's statements and download one as a PDF.</li><li>Drop it in the box above{% if watch_folder %}, or just leave it in {{ watch_folder.split('/')[-1] }}{% endif %}.</li></ol>
+<p class="muted">Tip: add several months, and savings accounts too. The reports then show trends and recognise transfers between your own accounts.</p></section>
+{% endif %}
+{% endblock %}
